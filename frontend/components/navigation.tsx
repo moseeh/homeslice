@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, Menu, X, User, LogOut } from 'lucide-react';
+import { Home, Menu, X, LogOut, Wallet, Search, BarChart3, Activity, Bell, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { User as UserType } from '@/lib/types';
 
@@ -10,6 +10,8 @@ interface NavigationProps {
   logout: () => void;
   isMenuOpen: boolean;
   setIsMenuOpen: (open: boolean) => void;
+  stellarConnected: boolean;
+  setShowWalletModal: (show: boolean) => void;
 }
 
 const Navigation: React.FC<NavigationProps> = ({
@@ -18,12 +20,16 @@ const Navigation: React.FC<NavigationProps> = ({
   user,
   logout,
   isMenuOpen,
-  setIsMenuOpen
+  setIsMenuOpen,
+  stellarConnected,
+  setShowWalletModal
 }) => {
   const navItems = [
-    { id: 'landing', label: 'Home', icon: Home },
-    { id: 'marketplace', label: 'Marketplace', icon: Home },
-    ...(user ? [{ id: 'dashboard', label: 'Dashboard', icon: User }] : [])
+    { id: 'marketplace', label: 'Marketplace', icon: Search },
+    ...(user ? [
+      { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
+      { id: 'transactions', label: 'Transactions', icon: Activity }
+    ] : [])
   ];
 
   return (
@@ -47,13 +53,14 @@ const Navigation: React.FC<NavigationProps> = ({
               <button
                 key={item.id}
                 onClick={() => setCurrentPage(item.id)}
-                className={`text-sm font-medium transition-colors ${
+                className={`flex items-center space-x-1 px-3 py-2 rounded-lg transition-colors ${
                   currentPage === item.id
-                    ? 'text-yellow-500'
-                    : 'text-gray-300 hover:text-white'
+                    ? 'bg-gray-800 text-yellow-500'
+                    : 'text-gray-300 hover:text-white hover:bg-gray-800'
                 }`}
               >
-                {item.label}
+                <item.icon className="w-4 h-4" />
+                <span>{item.label}</span>
               </button>
             ))}
           </div>
@@ -61,20 +68,35 @@ const Navigation: React.FC<NavigationProps> = ({
           {/* Desktop Auth Buttons */}
           <div className="hidden md:flex items-center space-x-4">
             {user ? (
-              <div className="flex items-center space-x-4">
-                <span className="text-sm text-gray-300">Welcome, {user.name}</span>
-                <Button variant="ghost" size="sm" onClick={logout}>
-                  <LogOut className="w-4 h-4 mr-2" />
-                  Logout
+              <>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowWalletModal(true)}
+                  className={stellarConnected ? 'text-green-400' : 'text-yellow-500'}
+                >
+                  <Wallet className="w-4 h-4 mr-1" />
+                  {stellarConnected ? 'Connected' : 'Connect Wallet'}
                 </Button>
-              </div>
+                <div className="flex items-center space-x-3">
+                  <Bell className="w-5 h-5 text-gray-400 cursor-pointer hover:text-white" />
+                  <span className="text-gray-300 text-sm">Welcome, {user.name}</span>
+                  <Button variant="ghost" size="sm" onClick={logout}>
+                    Logout
+                  </Button>
+                </div>
+              </>
             ) : (
-              <div className="flex items-center space-x-2">
+              <div className="flex items-center space-x-4">
+                <div className="flex items-center space-x-2 text-sm text-gray-400">
+                  <Shield className="w-4 h-4 text-green-400" />
+                  <span>SEC Compliant</span>
+                </div>
                 <Button variant="ghost" size="sm" onClick={() => setCurrentPage('login')}>
                   Sign In
                 </Button>
                 <Button size="sm" onClick={() => setCurrentPage('signup')}>
-                  Sign Up
+                  Create Account
                 </Button>
               </div>
             )}
@@ -84,7 +106,7 @@ const Navigation: React.FC<NavigationProps> = ({
           <div className="md:hidden">
             <Button
               variant="ghost"
-              size="icon"
+              size="sm"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
               {isMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}

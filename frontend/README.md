@@ -1,36 +1,113 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HomeSlice Frontend
+
+A Next.js application for real estate investment with cryptocurrency payments on the Stellar blockchain.
+
+## Features
+
+- 🏠 **Property Marketplace** - Browse and invest in real estate properties
+- 💰 **Crypto Payments** - Support for XLM, USDC, USDT, ETH, and BTC
+- 📊 **Portfolio Dashboard** - Track investments, returns, and monthly income
+- 🔗 **Stellar Wallet Integration** - Connect Freighter wallet for transactions
+- 📱 **Responsive Design** - Works on desktop and mobile devices
+- 🔒 **SEC Compliant** - Regulatory compliant investment platform
+
+## Tech Stack
+
+- **Framework**: Next.js 15 with App Router
+- **Styling**: Tailwind CSS v3
+- **UI Components**: Custom components with Lucide React icons
+- **TypeScript**: Full type safety
+- **State Management**: React hooks
+
+## Prerequisites
+
+- Node.js 18+
+- npm or yarn package manager
 
 ## Getting Started
 
-First, run the development server:
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd homeslice/frontend
+   ```
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **Start the development server**
+   ```bash
+   npm run dev
+   ```
+
+4. **Open your browser**
+   Navigate to [http://localhost:3000](http://localhost:3000)
+
+## Available Scripts
+
+- `npm run dev` - Start development server
+- `npm run build` - Build for production
+- `npm run start` - Start production server
+- `npm run lint` - Run ESLint
+
+## Project Structure
+
+```
+frontend/
+├── app/                    # Next.js app directory
+│   ├── globals.css        # Global styles with Tailwind
+│   ├── layout.tsx         # Root layout
+│   └── page.tsx           # Home page
+├── components/            # React components
+│   ├── pages/            # Page components
+│   ├── ui/               # Reusable UI components
+│   └── navigation.tsx    # Navigation component
+├── lib/                  # Utilities and data
+│   ├── types.ts          # TypeScript type definitions
+│   ├── mock-data.ts      # Mock data for development
+│   └── utils.ts          # Utility functions
+└── public/               # Static assets
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Configuration Files
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `tailwind.config.ts` - Tailwind CSS configuration
+- `postcss.config.js` - PostCSS configuration for Tailwind
+- `next.config.ts` - Next.js configuration
+- `tsconfig.json` - TypeScript configuration
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deployment
 
-## Learn More
+The app can be deployed on any platform that supports Next.js:
 
-To learn more about Next.js, take a look at the following resources:
+### Vercel (Recommended)
+1. Push your code to GitHub
+2. Connect your repository to Vercel
+3. Deploy automatically
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Other Platforms
+```bash
+npm run build
+npm run start
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Environment Variables
 
-## Deploy on Vercel
+No environment variables are required for the basic setup. For production deployment with real Stellar integration, you may need:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `NEXT_PUBLIC_STELLAR_NETWORK` - Stellar network (testnet/mainnet)
+- `NEXT_PUBLIC_HORIZON_URL` - Stellar Horizon server URL
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Run tests and linting
+5. Submit a pull request
+
+## License
+
+This project is licensed under the MIT License.

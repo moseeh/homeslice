@@ -6,6 +6,9 @@ import { Toast } from '@/components/ui/toast';
 import { LandingPage } from '@/components/pages/landing-page';
 import { MarketplacePage } from '@/components/pages/marketplace-page';
 import { LoginPage, SignupPage } from '@/components/pages/auth-pages';
+import { DashboardPage } from '@/components/pages/dashboard-page';
+import { PropertyDetailPage } from '@/components/pages/property-detail-page';
+import { TransactionsPage } from '@/components/pages/transactions-page';
 import { User, Property, Toast as ToastType } from '@/lib/types';
 
 const HomeSliceApp: React.FC = () => {
@@ -14,6 +17,9 @@ const HomeSliceApp: React.FC = () => {
   const [toasts, setToasts] = useState<ToastType[]>([]);
   const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [stellarConnected, setStellarConnected] = useState(false);
+  const [walletBalance, setWalletBalance] = useState<Record<string, number>>({});
+  const [showWalletModal, setShowWalletModal] = useState(false);
 
   const showToast = (message: string, type: ToastType['type'] = 'info') => {
     const id = Date.now();
@@ -26,6 +32,8 @@ const HomeSliceApp: React.FC = () => {
 
   const logout = () => {
     setUser(null);
+    setStellarConnected(false);
+    setWalletBalance({});
     setCurrentPage('landing');
     showToast('Logged out successfully', 'success');
   };
@@ -62,33 +70,34 @@ const HomeSliceApp: React.FC = () => {
           />
         );
       case 'dashboard':
-        // TODO: Implement dashboard page
         return (
-          <div className="bg-black min-h-screen pt-20 flex items-center justify-center">
-            <div className="text-center">
-              <h1 className="text-4xl font-bold text-white mb-4">Dashboard</h1>
-              <p className="text-gray-400">Dashboard coming soon...</p>
-            </div>
-          </div>
+          <DashboardPage
+            user={user}
+            setCurrentPage={setCurrentPage}
+            showToast={showToast}
+            stellarConnected={stellarConnected}
+            setStellarConnected={setStellarConnected}
+            walletBalance={walletBalance}
+            setWalletBalance={setWalletBalance}
+            showWalletModal={showWalletModal}
+            setShowWalletModal={setShowWalletModal}
+          />
         );
       case 'property-detail':
-        // TODO: Implement property detail page
         return (
-          <div className="bg-black min-h-screen pt-20 flex items-center justify-center">
-            <div className="text-center">
-              <h1 className="text-4xl font-bold text-white mb-4">
-                {selectedProperty ? selectedProperty.title : 'Property Details'}
-              </h1>
-              <p className="text-gray-400">Property details coming soon...</p>
-              <button
-                onClick={() => setCurrentPage('marketplace')}
-                className="mt-4 text-yellow-500 hover:text-yellow-400"
-              >
-                ← Back to Marketplace
-              </button>
-            </div>
-          </div>
+          <PropertyDetailPage
+            selectedProperty={selectedProperty}
+            setCurrentPage={setCurrentPage}
+            user={user}
+            stellarConnected={stellarConnected}
+            showToast={showToast}
+            walletBalance={walletBalance}
+            setWalletBalance={setWalletBalance}
+            setShowWalletModal={setShowWalletModal}
+          />
         );
+      case 'transactions':
+        return <TransactionsPage />;
       default:
         return <LandingPage setCurrentPage={setCurrentPage} />;
     }
@@ -103,6 +112,8 @@ const HomeSliceApp: React.FC = () => {
         logout={logout}
         isMenuOpen={isMenuOpen}
         setIsMenuOpen={setIsMenuOpen}
+        stellarConnected={stellarConnected}
+        setShowWalletModal={setShowWalletModal}
       />
       <main>
         {renderCurrentPage()}

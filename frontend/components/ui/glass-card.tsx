@@ -1,19 +1,25 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-export type GlassCardProps = React.HTMLAttributes<HTMLDivElement>;
+export interface GlassCardProps extends React.HTMLAttributes<HTMLDivElement> {
+  children: React.ReactNode;
+}
 
 const GlassCard = React.forwardRef<HTMLDivElement, GlassCardProps>(
-  ({ className, ...props }, ref) => {
+  ({ className, children, onClick, ...props }, ref) => {
     return (
       <div
         ref={ref}
         className={cn(
-          "backdrop-blur-md bg-white/5 border border-white/10 rounded-xl shadow-2xl",
+          "bg-gray-900/50 border border-gray-700 rounded-xl backdrop-blur-sm transition-all duration-300 hover:bg-gray-800/50 hover:border-gray-600",
+          onClick ? 'cursor-pointer' : '',
           className
         )}
+        onClick={onClick}
         {...props}
-      />
+      >
+        {children}
+      </div>
     );
   }
 );
