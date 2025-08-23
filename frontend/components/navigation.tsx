@@ -25,12 +25,9 @@ const Navigation: React.FC<NavigationProps> = ({
   setShowWalletModal
 }) => {
   const navItems = [
-    { id: 'features', label: 'Features', icon: Zap },
-    { id: 'how-it-works', label: 'How It Works', icon: Search },
-    { id: 'why-us', label: 'Why Us', icon: CheckCircle },
     ...(user ? [
       { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
-      { id: 'transactions', label: 'Transactions', icon: Activity }
+      { id: 'marketplace', label: 'Marketplace', icon: Search }
     ] : [])
   ];
 
@@ -45,7 +42,7 @@ const Navigation: React.FC<NavigationProps> = ({
   };
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md bg-black/80 border-b border-white/10">
+    <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md bg-black/80 border-b border-white/10 mb-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo on extreme left */}
@@ -64,13 +61,7 @@ const Navigation: React.FC<NavigationProps> = ({
             {navItems.map((item) => (
               <button
                 key={item.id}
-                onClick={() => {
-                  if (['features', 'how-it-works', 'why-us'].includes(item.id)) {
-                    scrollToSection(item.id);
-                  } else {
-                    setCurrentPage(item.id);
-                  }
-                }}
+                onClick={() => setCurrentPage(item.id)}
                 className={`flex items-center space-x-1 px-3 py-2 rounded-lg transition-colors ${
                   currentPage === item.id
                     ? 'bg-gray-800 text-yellow-500'
@@ -87,22 +78,11 @@ const Navigation: React.FC<NavigationProps> = ({
           <div className="hidden md:flex items-center space-x-6">
             {user ? (
               <>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowWalletModal(true)}
-                  className={stellarConnected ? 'text-green-400' : 'text-yellow-500'}
-                >
-                  <Wallet className="w-4 h-4 mr-1" />
-                  {stellarConnected ? 'Connected' : 'Connect Wallet'}
+                <Bell className="w-5 h-5 text-gray-400 cursor-pointer hover:text-white" />
+                <Button variant="ghost" size="sm" onClick={logout}>
+                  <LogOut className="w-4 h-4 mr-1" />
+                  Logout
                 </Button>
-                <div className="flex items-center space-x-3">
-                  <Bell className="w-5 h-5 text-gray-400 cursor-pointer hover:text-white" />
-                  <span className="text-gray-300 text-sm">Welcome, {user.name}</span>
-                  <Button variant="ghost" size="sm" onClick={logout}>
-                    Logout
-                  </Button>
-                </div>
               </>
             ) : (
               <div className="flex items-center space-x-4">
@@ -153,11 +133,7 @@ const Navigation: React.FC<NavigationProps> = ({
                 <button
                   key={item.id}
                   onClick={() => {
-                    if (['features', 'how-it-works', 'why-us'].includes(item.id)) {
-                      scrollToSection(item.id);
-                    } else {
-                      setCurrentPage(item.id);
-                    }
+                    setCurrentPage(item.id);
                     setIsMenuOpen(false);
                   }}
                   className={`block w-full text-left px-3 py-2 rounded-md text-sm font-medium transition-colors ${
