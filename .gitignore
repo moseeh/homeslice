@@ -309,3 +309,18 @@ secrets.json
 # Local configuration
 config.local.*
 .local/
+
+# Test snapshots (can be regenerated)
+**/test_snapshots/
+*.snapshot.json
+
+# Build artifacts and manifests
+**/*.manifest.json
+**/build-manifest.json
+**/prerender-manifest.json
+**/routes-manifest.json
+**/react-loadable-manifest.json
+
+# Rust fingerprints and build cache
+**/.fingerprint/
+.rustc_info.json
