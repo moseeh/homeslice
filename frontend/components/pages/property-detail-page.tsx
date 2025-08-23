@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { GlassCard } from '@/components/ui/glass-card';
 import { Button } from '@/components/ui/button';
+import { InvestmentModal } from '@/components/ui/investment-modal';
 import { Home, Wallet } from 'lucide-react';
 import { Property, User, Toast as ToastType } from '@/lib/types';
 import { SUPPORTED_CRYPTOS } from '@/lib/mock-data';
@@ -40,14 +41,13 @@ const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
     }).format(amount);
   };
 
-  const processCryptoInvestment = async () => {
-    setShowInvestModal(false);
-    showToast(`Investment of ${investmentAmount} ${selectedCrypto} processed successfully!`, 'success');
+  const handleInvestment = (amount: number, crypto: string) => {
+    showToast(`Investment of ${amount} ${crypto} processed successfully!`, 'success');
 
     // Update wallet balance
     setWalletBalance(prev => ({
       ...prev,
-      [selectedCrypto]: prev[selectedCrypto] - investmentAmount
+      [crypto]: prev[crypto] - amount
     }));
   };
 
@@ -221,6 +221,16 @@ const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
           </GlassCard>
         </div>
       )}
+
+      {/* Investment Modal */}
+      <InvestmentModal
+        isOpen={showInvestModal}
+        onClose={() => setShowInvestModal(false)}
+        property={selectedProperty}
+        walletBalance={walletBalance}
+        onInvest={handleInvestment}
+        showToast={showToast}
+      />
     </div>
   );
 };
