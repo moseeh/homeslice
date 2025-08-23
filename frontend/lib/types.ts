@@ -6,6 +6,43 @@ export interface User {
   walletConnected: boolean;
   stellarAddress: string | null;
   balances: Record<string, number>;
+  // Soroban authentication fields
+  isAuthenticated: boolean;
+  createdAt?: number;
+  isActive?: boolean;
+}
+
+// New interfaces for Soroban authentication
+export interface SorobanUserProfile {
+  email: string;
+  full_name: string;
+  stellar_address: string;
+  created_at: number;
+  is_active: boolean;
+}
+
+export interface AuthenticationRequest {
+  email: string;
+  password: string;
+}
+
+export interface RegistrationRequest {
+  email: string;
+  fullName: string;
+  password: string;
+  stellarAddress: string;
+}
+
+export interface AuthenticationResult {
+  success: boolean;
+  user?: SorobanUserProfile;
+  error?: string;
+}
+
+export interface SorobanContractConfig {
+  contractId: string;
+  networkPassphrase: string;
+  rpcUrl: string;
 }
 
 export interface Property {
