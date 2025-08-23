@@ -12,7 +12,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ setCurrentPage }) => {
   return (
     <div className="bg-black">
       {/* Hero Section */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-black animate-fade-in">
+      <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-black animate-fade-in mt-16 md:mt-20 lg:mt-8">
         {/* Background Effects */}
         <div className="absolute inset-0">
           <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-yellow-500/10 rounded-full blur-3xl"></div>
@@ -22,37 +22,37 @@ const LandingPage: React.FC<LandingPageProps> = ({ setCurrentPage }) => {
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full">
           {/* Glassmorphism Container for Hero - Hidden on mobile/tablet */}
-          <div className="hidden lg:block backdrop-blur-sm bg-white/5 border border-white/10 rounded-3xl px-16 py-8 h-full">
+          <div className="hidden lg:block backdrop-blur-sm bg-white/5 border border-white/10 rounded-3xl px-16 py-4 h-full">
             <div className="h-full flex items-center">
               <div className="grid lg:grid-cols-2 gap-12 items-center w-full">
                 {/* Left side - Text content */}
                 <div className="space-y-8 text-center lg:text-left animate-slide-in-left">
-                  <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold text-white leading-tight">
+                  <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight">
                     Own a Slice of
                     <span className="text-yellow-500 block">Real Estate with Crypto</span>
                   </h1>
 
-                  <p className="text-xl sm:text-2xl text-gray-300 leading-relaxed">
+                  <p className="text-lg sm:text-xl text-gray-300 leading-relaxed">
                     Fractional property ownership made <span className="text-yellow-500 font-semibold">simple</span>,
                     <span className="text-green-400 font-semibold"> secure</span>, and <span className="text-blue-400 font-semibold">affordable</span>.
                   </p>
 
                   <div className="flex flex-col sm:flex-row gap-6 justify-center lg:justify-start items-center">
                     <Button
-                      size="lg"
-                      className="px-8 py-4 text-lg font-bold rounded-full transform hover:scale-105 transition-all duration-300 shadow-lg animate-bounce-subtle"
+                      size="default"
+                      className="px-6 py-3 text-base font-bold rounded-full transform hover:scale-105 transition-all duration-300 shadow-lg animate-bounce-subtle"
                       onClick={() => setCurrentPage('signup')}
                     >
-                      <TrendingUp className="w-5 h-5 mr-2" />
+                      <TrendingUp className="w-4 h-4 mr-2" />
                       Start Investing
                     </Button>
                     <Button
                       variant="outline"
-                      size="lg"
-                      className="px-8 py-4 text-lg font-semibold rounded-full transform hover:scale-105 transition-all duration-300"
+                      size="default"
+                      className="px-6 py-3 text-base font-semibold rounded-full transform hover:scale-105 transition-all duration-300"
                       onClick={() => setCurrentPage('marketplace')}
                     >
-                      <Search className="w-5 h-5 mr-2" />
+                      <Search className="w-4 h-4 mr-2" />
                       Browse Properties
                     </Button>
                   </div>
@@ -79,16 +79,16 @@ const LandingPage: React.FC<LandingPageProps> = ({ setCurrentPage }) => {
           </div>
 
           {/* Mobile/Tablet Layout - No glassmorphism */}
-          <div className="lg:hidden h-full flex items-center py-8 mt-8 md:mt-16">
+          <div className="lg:hidden h-full flex items-center py-4 mt-8 md:mt-16">
             <div className="w-full space-y-12">
               {/* Text content */}
               <div className="space-y-8 text-center animate-slide-in-left">
-                <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-white leading-tight">
+                <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white leading-tight">
                   Own a Slice of
                   <span className="text-yellow-500 block">Real Estate with Crypto</span>
                 </h1>
 
-                <p className="text-lg sm:text-xl text-gray-300 leading-relaxed max-w-3xl mx-auto">
+                <p className="text-base sm:text-lg text-gray-300 leading-relaxed max-w-3xl mx-auto">
                   Fractional property ownership made <span className="text-yellow-500 font-semibold">simple</span>,
                   <span className="text-green-400 font-semibold"> secure</span>, and <span className="text-blue-400 font-semibold">affordable</span>.
                 </p>
@@ -120,8 +120,8 @@ const LandingPage: React.FC<LandingPageProps> = ({ setCurrentPage }) => {
                   <Image
                     src="/home.png"
                     alt="Modern real estate property"
-                    width={400}
-                    height={400}
+                    width={300}
+                    height={300}
                     className="w-full h-auto rounded-2xl shadow-2xl transform hover:scale-105 transition-transform duration-500"
                     priority
                   />
@@ -136,7 +136,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ setCurrentPage }) => {
       </section>
 
       {/* Features Section */}
-      <section className="relative py-20 lg:py-32 bg-black animate-fade-in-up">
+      <section id="features" className="relative py-20 lg:py-32 bg-black animate-fade-in-up">
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Background Pattern */}
           <div className="absolute inset-0 opacity-10">
@@ -147,10 +147,10 @@ const LandingPage: React.FC<LandingPageProps> = ({ setCurrentPage }) => {
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             {/* Content - First on mobile/tablet, left on desktop */}
             <div className="text-center lg:text-left animate-slide-in-right order-1 lg:order-2">
-              <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6">
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-6">
                 Why Choose <span className="text-yellow-500">HomeSlice</span>?
               </h2>
-              <p className="text-xl sm:text-2xl text-gray-300 mb-12">
+              <p className="text-lg sm:text-xl text-gray-300 mb-12">
                 Experience the future of real estate investment with cutting-edge technology
               </p>
 
@@ -182,8 +182,8 @@ const LandingPage: React.FC<LandingPageProps> = ({ setCurrentPage }) => {
                     <div className="w-16 h-16 bg-yellow-500/20 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-yellow-500/30 transition-all duration-300 group-hover:scale-110">
                       <feature.icon className="w-8 h-8 text-yellow-500" />
                     </div>
-                    <h3 className="text-lg font-bold text-white mb-3 group-hover:text-yellow-500 transition-colors duration-300">{feature.title}</h3>
-                    <p className="text-gray-400 text-sm leading-relaxed group-hover:text-gray-300 transition-colors duration-300">{feature.description}</p>
+                    <h3 className="text-base font-bold text-white mb-3 group-hover:text-yellow-500 transition-colors duration-300">{feature.title}</h3>
+                    <p className="text-gray-400 text-xs leading-relaxed group-hover:text-gray-300 transition-colors duration-300">{feature.description}</p>
                   </GlassCard>
                 ))}
               </div>
@@ -195,8 +195,8 @@ const LandingPage: React.FC<LandingPageProps> = ({ setCurrentPage }) => {
                 <Image
                   src="/home2-removebg-preview.png"
                   alt="Real estate features"
-                  width={400}
-                  height={400}
+                  width={300}
+                  height={300}
                   className="opacity-80 hover:opacity-100 transition-opacity duration-300"
                 />
               </div>
@@ -205,8 +205,8 @@ const LandingPage: React.FC<LandingPageProps> = ({ setCurrentPage }) => {
                 <Image
                   src="/home2-removebg-preview.png"
                   alt="Real estate features"
-                  width={400}
-                  height={400}
+                  width={250}
+                  height={250}
                   className="opacity-80 hover:opacity-100 transition-opacity duration-300"
                 />
               </div>
@@ -216,7 +216,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ setCurrentPage }) => {
       </section>
 
       {/* How It Works Section */}
-      <section className="relative py-20 lg:py-32 bg-black animate-fade-in-up">
+      <section id="how-it-works" className="relative py-20 lg:py-32 bg-black animate-fade-in-up">
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Background Pattern */}
           <div className="absolute inset-0 opacity-10">
@@ -227,10 +227,10 @@ const LandingPage: React.FC<LandingPageProps> = ({ setCurrentPage }) => {
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             {/* Content - First on mobile/tablet, left on desktop */}
             <div className="text-center lg:text-left animate-slide-in-left order-1">
-              <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6">
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-6">
                 How It <span className="text-yellow-500">Works</span>
               </h2>
-              <p className="text-xl sm:text-2xl text-gray-300 mb-12">
+              <p className="text-lg sm:text-xl text-gray-300 mb-12">
                 Get started with real estate investing in just three simple steps
               </p>
 
@@ -265,8 +265,8 @@ const LandingPage: React.FC<LandingPageProps> = ({ setCurrentPage }) => {
                       </div>
                     </div>
                     <div className="flex-1">
-                      <h3 className="text-xl font-bold text-white mb-2 group-hover:text-yellow-500 transition-colors duration-300">{step.title}</h3>
-                      <p className="text-gray-400 leading-relaxed group-hover:text-gray-300 transition-colors duration-300">{step.description}</p>
+                      <h3 className="text-lg font-bold text-white mb-2 group-hover:text-yellow-500 transition-colors duration-300">{step.title}</h3>
+                      <p className="text-gray-400 text-sm leading-relaxed group-hover:text-gray-300 transition-colors duration-300">{step.description}</p>
                     </div>
                   </div>
                 ))}
@@ -279,8 +279,8 @@ const LandingPage: React.FC<LandingPageProps> = ({ setCurrentPage }) => {
                 <Image
                   src="/home3-removebg-preview.png"
                   alt="How it works process"
-                  width={400}
-                  height={400}
+                  width={300}
+                  height={300}
                   className="opacity-80 hover:opacity-100 transition-opacity duration-300"
                 />
               </div>
@@ -289,8 +289,8 @@ const LandingPage: React.FC<LandingPageProps> = ({ setCurrentPage }) => {
                 <Image
                   src="/home3-removebg-preview.png"
                   alt="How it works process"
-                  width={400}
-                  height={400}
+                  width={250}
+                  height={250}
                   className="opacity-80 hover:opacity-100 transition-opacity duration-300"
                 />
               </div>
@@ -300,7 +300,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ setCurrentPage }) => {
       </section>
 
       {/* Why Us Section */}
-      <section className="relative py-20 lg:py-32 bg-black animate-fade-in-up">
+      <section id="why-us" className="relative py-20 lg:py-32 bg-black animate-fade-in-up">
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Background Pattern */}
           <div className="absolute inset-0 opacity-10">
@@ -311,10 +311,10 @@ const LandingPage: React.FC<LandingPageProps> = ({ setCurrentPage }) => {
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             {/* Content - First on mobile/tablet, right on desktop */}
             <div className="text-center lg:text-left animate-slide-in-right order-1 lg:order-2">
-              <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6">
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-6">
                 Why Choose <span className="text-yellow-500">HomeSlice</span>?
               </h2>
-              <p className="text-xl sm:text-2xl text-gray-300 mb-12">
+              <p className="text-lg sm:text-xl text-gray-300 mb-12">
                 See how we're revolutionizing real estate investment
               </p>
 
@@ -365,8 +365,8 @@ const LandingPage: React.FC<LandingPageProps> = ({ setCurrentPage }) => {
                 <Image
                   src="/home4-removebg-preview.png"
                   alt="Why choose us comparison"
-                  width={400}
-                  height={400}
+                  width={300}
+                  height={300}
                   className="opacity-80 hover:opacity-100 transition-opacity duration-300"
                 />
               </div>
@@ -375,8 +375,8 @@ const LandingPage: React.FC<LandingPageProps> = ({ setCurrentPage }) => {
                 <Image
                   src="/home4-removebg-preview.png"
                   alt="Why choose us comparison"
-                  width={400}
-                  height={400}
+                  width={250}
+                  height={250}
                   className="opacity-80 hover:opacity-100 transition-opacity duration-300"
                 />
               </div>
@@ -398,20 +398,22 @@ const LandingPage: React.FC<LandingPageProps> = ({ setCurrentPage }) => {
             </div>
 
             <div className="relative text-center">
-              <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6">
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-6">
                 Start Your Real Estate Journey <span className="text-yellow-500">Today</span>
               </h2>
-              <p className="text-xl sm:text-2xl text-gray-300 mb-12 max-w-3xl mx-auto">
+              <p className="text-lg sm:text-xl text-gray-300 mb-8 max-w-3xl mx-auto">
                 Join thousands of investors who are already building wealth through fractional real estate ownership
               </p>
-              <Button
-                size="lg"
-                className="px-16 py-6 text-2xl font-bold rounded-full transform hover:scale-105 transition-all duration-300 shadow-2xl animate-bounce-subtle"
-                onClick={() => setCurrentPage('signup')}
-              >
-                <TrendingUp className="w-8 h-8 mr-4" />
-                Join Now
-              </Button>
+              <div className="flex justify-center">
+                <Button
+                  size="md"
+                  className="px-8 py-4 text-lg font-bold rounded-full transform hover:scale-105 transition-all duration-300 shadow-2xl animate-bounce-subtle"
+                  onClick={() => setCurrentPage('signup')}
+                >
+                  <TrendingUp className="w-5 h-5 mr-3" />
+                  Join Now
+                </Button>
+              </div>
             </div>
           </div>
         </div>
@@ -482,15 +484,15 @@ const LandingPage: React.FC<LandingPageProps> = ({ setCurrentPage }) => {
               <div className="space-y-4">
                 <div className="flex items-center space-x-3">
                   <Mail className="w-5 h-5 text-yellow-500" />
-                  <span className="text-gray-400">hello@homeslice.com</span>
+                  <span className="text-gray-400">info@homeslice.com</span>
                 </div>
                 <div className="flex items-center space-x-3">
                   <Phone className="w-5 h-5 text-yellow-500" />
-                  <span className="text-gray-400">+1 (555) 123-4567</span>
+                  <span className="text-gray-400">+254 712 123-567</span>
                 </div>
                 <div className="flex items-center space-x-3">
                   <MapPin className="w-5 h-5 text-yellow-500" />
-                  <span className="text-gray-400">San Francisco, CA</span>
+                  <span className="text-gray-400">Kisumu, Kenya</span>
                 </div>
               </div>
             </div>
@@ -499,7 +501,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ setCurrentPage }) => {
           {/* Copyright */}
           <div className="border-t border-gray-800 mt-12 pt-8 text-center">
             <p className="text-gray-400">
-              © 2024 HomeSlice. All rights reserved. | Powered by Stellar Blockchain
+              © 2025 HomeSlice. All rights reserved. | Powered by Stellar Blockchain
             </p>
           </div>
         </div>
