@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, Menu, X, LogOut, Wallet, Search, BarChart3, Activity, Bell, Shield } from 'lucide-react';
+import { Home, Menu, X, LogOut, Wallet, Search, BarChart3, Activity, Bell, Shield, Zap, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { User as UserType } from '@/lib/types';
 
@@ -25,26 +25,38 @@ const Navigation: React.FC<NavigationProps> = ({
   setShowWalletModal
 }) => {
   const navItems = [
-    { id: 'marketplace', label: 'Marketplace', icon: Search },
+    { id: 'features', label: 'Features', icon: Zap },
+    { id: 'how-it-works', label: 'How It Works', icon: Search },
+    { id: 'why-us', label: 'Why Us', icon: CheckCircle },
     ...(user ? [
       { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
       { id: 'transactions', label: 'Transactions', icon: Activity }
     ] : [])
   ];
 
+  const scrollToSection = (sectionId: string) => {
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }
+  };
+
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md bg-black/80 border-b border-white/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          {/* Logo */}
-          <div 
-            className="flex items-center space-x-2 cursor-pointer" 
+          {/* Logo on extreme left */}
+          <div
+            className="hidden md:flex items-center space-x-2 cursor-pointer"
             onClick={() => setCurrentPage('landing')}
           >
             <div className="w-8 h-8 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-lg flex items-center justify-center">
               <Home className="w-5 h-5 text-black" />
             </div>
-            <span className="text-xl font-bold text-white">HomeSlice</span>
+            <span className="text-lg font-bold text-white">HomeSlice</span>
           </div>
 
           {/* Desktop Navigation */}
@@ -52,7 +64,13 @@ const Navigation: React.FC<NavigationProps> = ({
             {navItems.map((item) => (
               <button
                 key={item.id}
-                onClick={() => setCurrentPage(item.id)}
+                onClick={() => {
+                  if (['features', 'how-it-works', 'why-us'].includes(item.id)) {
+                    scrollToSection(item.id);
+                  } else {
+                    setCurrentPage(item.id);
+                  }
+                }}
                 className={`flex items-center space-x-1 px-3 py-2 rounded-lg transition-colors ${
                   currentPage === item.id
                     ? 'bg-gray-800 text-yellow-500'
@@ -65,8 +83,8 @@ const Navigation: React.FC<NavigationProps> = ({
             ))}
           </div>
 
-          {/* Desktop Auth Buttons */}
-          <div className="hidden md:flex items-center space-x-4">
+          {/* Desktop Auth Buttons and Logo */}
+          <div className="hidden md:flex items-center space-x-6">
             {user ? (
               <>
                 <Button
@@ -88,22 +106,35 @@ const Navigation: React.FC<NavigationProps> = ({
               </>
             ) : (
               <div className="flex items-center space-x-4">
-                <div className="flex items-center space-x-2 text-sm text-gray-400">
-                  <Shield className="w-4 h-4 text-green-400" />
-                  <span>SEC Compliant</span>
-                </div>
-                <Button variant="ghost" size="sm" onClick={() => setCurrentPage('login')}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCurrentPage('login')}
+                  className="border-yellow-500 text-yellow-500 hover:bg-yellow-500 hover:text-black text-sm px-4"
+                >
                   Sign In
                 </Button>
-                <Button size="sm" onClick={() => setCurrentPage('signup')}>
-                  Create Account
+                <Button size="sm" onClick={() => setCurrentPage('signup')} className="text-sm px-4">
+                  Get Started
                 </Button>
               </div>
             )}
           </div>
 
-          {/* Mobile Menu Button */}
-          <div className="md:hidden">
+          {/* Mobile/Tablet Layout */}
+          <div className="md:hidden flex items-center justify-between w-full">
+            {/* Logo for mobile/tablet */}
+            <div
+              className="flex items-center space-x-2 cursor-pointer"
+              onClick={() => setCurrentPage('landing')}
+            >
+              <div className="w-8 h-8 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-lg flex items-center justify-center">
+                <Home className="w-5 h-5 text-black" />
+              </div>
+              <span className="text-lg font-bold text-white">HomeSlice</span>
+            </div>
+
+            {/* Hamburger menu on the right */}
             <Button
               variant="ghost"
               size="sm"
@@ -122,7 +153,11 @@ const Navigation: React.FC<NavigationProps> = ({
                 <button
                   key={item.id}
                   onClick={() => {
-                    setCurrentPage(item.id);
+                    if (['features', 'how-it-works', 'why-us'].includes(item.id)) {
+                      scrollToSection(item.id);
+                    } else {
+                      setCurrentPage(item.id);
+                    }
                     setIsMenuOpen(false);
                   }}
                   className={`block w-full text-left px-3 py-2 rounded-md text-sm font-medium transition-colors ${
@@ -166,7 +201,7 @@ const Navigation: React.FC<NavigationProps> = ({
                       setIsMenuOpen(false);
                     }}
                   >
-                    Sign Up
+                    Get Started
                   </Button>
                 </div>
               )}
