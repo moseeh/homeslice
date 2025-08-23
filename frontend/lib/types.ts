@@ -50,15 +50,16 @@ export interface Property {
   title: string;
   location: string;
   totalValue: number;
-  availableShares: number;
-  totalShares: number;
-  minInvestment: number;
+  availableTokens: number;
+  totalTokens: number;
+  minInvestment: number; // in USDT
   expectedReturn: number;
   rentalYield: number;
   propertyType: string;
   description: string;
-  pricePerShare: number;
+  pricePerToken: number;
   image: string;
+  images: string[]; // Array of additional images for gallery
 }
 
 export interface PortfolioProperty {

@@ -3,9 +3,10 @@
 import React, { useState } from 'react';
 import { GlassCard } from '@/components/ui/glass-card';
 import { Button } from '@/components/ui/button';
-import { Home, Wallet } from 'lucide-react';
+import { Home, Wallet, ChevronLeft, ChevronRight, ArrowLeft, MapPin, TrendingUp, DollarSign, Users, Calendar, Shield, Star, X, ZoomIn, Image as ImageIcon } from 'lucide-react';
 import { Property, User, Toast as ToastType } from '@/lib/types';
 import { SUPPORTED_CRYPTOS } from '@/lib/mock-data';
+import { formatCurrency } from '@/lib/utils';
 
 interface PropertyDetailPageProps {
   selectedProperty: Property | null;
@@ -30,6 +31,9 @@ const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
   const [showInvestModal, setShowInvestModal] = useState(false);
   const [investmentAmount, setInvestmentAmount] = useState(100);
   const [selectedCrypto, setSelectedCrypto] = useState('USDC');
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [showImageModal, setShowImageModal] = useState(false);
+  const [modalImageIndex, setModalImageIndex] = useState(0);
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', {
@@ -49,6 +53,51 @@ const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
       ...prev,
       [selectedCrypto]: prev[selectedCrypto] - investmentAmount
     }));
+  };
+
+  const nextImage = () => {
+    if (selectedProperty && selectedProperty.images) {
+      setCurrentImageIndex((prev) =>
+        prev === selectedProperty.images.length - 1 ? 0 : prev + 1
+      );
+    }
+  };
+
+  const prevImage = () => {
+    if (selectedProperty && selectedProperty.images) {
+      setCurrentImageIndex((prev) =>
+        prev === 0 ? selectedProperty.images.length - 1 : prev - 1
+      );
+    }
+  };
+
+  const goToImage = (index: number) => {
+    setCurrentImageIndex(index);
+  };
+
+  const openImageModal = (index: number) => {
+    setModalImageIndex(index);
+    setShowImageModal(true);
+  };
+
+  const closeImageModal = () => {
+    setShowImageModal(false);
+  };
+
+  const nextModalImage = () => {
+    if (selectedProperty && selectedProperty.images) {
+      setModalImageIndex((prev) =>
+        prev === selectedProperty.images.length - 1 ? 0 : prev + 1
+      );
+    }
+  };
+
+  const prevModalImage = () => {
+    if (selectedProperty && selectedProperty.images) {
+      setModalImageIndex((prev) =>
+        prev === 0 ? selectedProperty.images.length - 1 : prev - 1
+      );
+    }
   };
 
   if (!selectedProperty) {
@@ -77,8 +126,76 @@ const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
 
         <div className="grid lg:grid-cols-2 gap-8">
           <div>
-            <div className="h-64 bg-gradient-to-br from-gray-700 to-gray-900 rounded-lg flex items-center justify-center mb-6">
-              <Home className="w-16 h-16 text-gray-400" />
+            {/* Image Gallery */}
+            <div className="relative mb-6">
+              {/* Main Image */}
+              <div className="relative h-80 bg-gradient-to-br from-gray-700 to-gray-900 rounded-lg overflow-hidden">
+                <img
+                  src={selectedProperty.images?.[currentImageIndex] || selectedProperty.image}
+                  alt={`${selectedProperty.title} - Image ${currentImageIndex + 1}`}
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement;
+                    target.style.display = 'none';
+                    const fallback = target.nextElementSibling as HTMLElement;
+                    if (fallback) fallback.style.display = 'flex';
+                  }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center" style={{ display: 'none' }}>
+                  <Home className="w-16 h-16 text-gray-400" />
+                </div>
+
+                {/* Navigation Arrows */}
+                {selectedProperty.images && selectedProperty.images.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={prevImage}
+                      className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-2 rounded-full transition-colors"
+                    >
+                      <ChevronLeft className="w-5 h-5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={nextImage}
+                      className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-2 rounded-full transition-colors"
+                    >
+                      <ChevronRight className="w-5 h-5" />
+                    </button>
+                  </>
+                )}
+
+                {/* Image Counter */}
+                {selectedProperty.images && selectedProperty.images.length > 1 && (
+                  <div className="absolute top-4 right-4 bg-black/50 text-white px-3 py-1 rounded-full text-sm">
+                    {currentImageIndex + 1} / {selectedProperty.images.length}
+                  </div>
+                )}
+              </div>
+
+              {/* Thumbnail Gallery */}
+              {selectedProperty.images && selectedProperty.images.length > 1 && (
+                <div className="flex gap-2 mt-4 overflow-x-auto pb-2">
+                  {selectedProperty.images.map((image, index) => (
+                    <button
+                      key={index}
+                      type="button"
+                      onClick={() => goToImage(index)}
+                      className={`flex-shrink-0 w-20 h-16 rounded-lg overflow-hidden border-2 transition-colors ${
+                        index === currentImageIndex
+                          ? 'border-yellow-500'
+                          : 'border-gray-600 hover:border-gray-400'
+                      }`}
+                    >
+                      <img
+                        src={image}
+                        alt={`${selectedProperty.title} thumbnail ${index + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
             <h1 className="text-3xl font-bold text-white mb-4">{selectedProperty.title}</h1>
             <p className="text-gray-400 mb-6">{selectedProperty.description}</p>
@@ -97,8 +214,8 @@ const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                 <p className="text-lg font-semibold text-green-400">{selectedProperty.rentalYield}%</p>
               </div>
               <div>
-                <p className="text-sm text-gray-400">Price per Share</p>
-                <p className="text-lg font-semibold text-yellow-400">{formatCurrency(selectedProperty.pricePerShare)}</p>
+                <p className="text-sm text-gray-400">Price per Token</p>
+                <p className="text-lg font-semibold text-yellow-400">{formatCurrency(selectedProperty.pricePerToken)}</p>
               </div>
             </div>
           </div>
@@ -116,11 +233,11 @@ const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
               </div>
               <div>
                 <p className="text-sm text-gray-400">Min Investment</p>
-                <p className="text-lg font-bold text-yellow-400">{selectedProperty.minInvestment} USDC</p>
+                <p className="text-lg font-bold text-yellow-400">{selectedProperty.minInvestment} USDT</p>
               </div>
               <div>
-                <p className="text-sm text-gray-400">Available Shares</p>
-                <p className="text-lg font-bold text-white">{selectedProperty.availableShares}%</p>
+                <p className="text-sm text-gray-400">Available Tokens</p>
+                <p className="text-lg font-bold text-white">{selectedProperty.availableTokens}/{selectedProperty.totalTokens}</p>
               </div>
             </div>
 
@@ -146,6 +263,46 @@ const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
                 </Button>
               </div>
             )}
+
+            {/* Property Images Section */}
+            <GlassCard className="p-6 mt-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-bold text-white flex items-center">
+                  <ImageIcon className="w-5 h-5 mr-2" />
+                  Property Gallery
+                </h3>
+                <span className="text-sm text-gray-400">
+                  {selectedProperty.images?.length || 1} photos
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                {selectedProperty.images?.map((image, index) => (
+                  <div
+                    key={index}
+                    className="relative group cursor-pointer overflow-hidden rounded-lg aspect-video bg-gray-800"
+                    onClick={() => openImageModal(index)}
+                  >
+                    <img
+                      src={image}
+                      alt={`${selectedProperty.title} - Image ${index + 1}`}
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                    />
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors duration-300 flex items-center justify-center">
+                      <ZoomIn className="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                    </div>
+                    <div className="absolute bottom-2 right-2 bg-black/70 text-white text-xs px-2 py-1 rounded">
+                      {index + 1}
+                    </div>
+                  </div>
+                )) || (
+                  <div className="col-span-full text-center py-8 text-gray-400">
+                    <ImageIcon className="w-12 h-12 mx-auto mb-2 opacity-50" />
+                    <p>No additional images available</p>
+                  </div>
+                )}
+              </div>
+            </GlassCard>
           </GlassCard>
         </div>
       </div>
@@ -219,6 +376,85 @@ const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({
               </Button>
             </div>
           </GlassCard>
+        </div>
+      )}
+
+      {/* Image Zoom Modal */}
+      {showImageModal && selectedProperty.images && (
+        <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4">
+          <div className="relative max-w-6xl max-h-full w-full h-full flex items-center justify-center">
+            {/* Close Button */}
+            <button
+              type="button"
+              onClick={closeImageModal}
+              className="absolute top-4 right-4 z-10 bg-black/50 hover:bg-black/70 text-white p-3 rounded-full transition-colors"
+              aria-label="Close image modal"
+            >
+              <X className="w-6 h-6" />
+            </button>
+
+            {/* Navigation Arrows */}
+            {selectedProperty.images.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={prevModalImage}
+                  className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-3 rounded-full transition-colors z-10"
+                  aria-label="Previous image"
+                >
+                  <ChevronLeft className="w-6 h-6" />
+                </button>
+                <button
+                  type="button"
+                  onClick={nextModalImage}
+                  className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-3 rounded-full transition-colors z-10"
+                  aria-label="Next image"
+                >
+                  <ChevronRight className="w-6 h-6" />
+                </button>
+              </>
+            )}
+
+            {/* Main Image */}
+            <div className="relative w-full h-full flex items-center justify-center">
+              <img
+                src={selectedProperty.images[modalImageIndex]}
+                alt={`${selectedProperty.title} - Full size image ${modalImageIndex + 1}`}
+                className="max-w-full max-h-full object-contain rounded-lg"
+              />
+
+              {/* Image Counter */}
+              <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-black/70 text-white px-4 py-2 rounded-full">
+                {modalImageIndex + 1} of {selectedProperty.images.length}
+              </div>
+            </div>
+
+            {/* Thumbnail Strip */}
+            {selectedProperty.images.length > 1 && (
+              <div className="absolute bottom-4 left-4 right-4 flex justify-center">
+                <div className="flex gap-2 bg-black/50 p-2 rounded-lg max-w-md overflow-x-auto">
+                  {selectedProperty.images.map((image, index) => (
+                    <button
+                      key={index}
+                      type="button"
+                      onClick={() => setModalImageIndex(index)}
+                      className={`flex-shrink-0 w-16 h-12 rounded overflow-hidden border-2 transition-colors ${
+                        index === modalImageIndex
+                          ? 'border-yellow-500'
+                          : 'border-gray-600 hover:border-gray-400'
+                      }`}
+                    >
+                      <img
+                        src={image}
+                        alt={`Thumbnail ${index + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>
