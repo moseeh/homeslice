@@ -9,6 +9,16 @@ interface LandingPageProps {
 }
 
 const LandingPage: React.FC<LandingPageProps> = ({ setCurrentPage }) => {
+  const scrollToSection = (sectionId: string) => {
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }
+  };
+
   return (
     <div className="bg-black">
       {/* Hero Section */}
@@ -454,13 +464,43 @@ const LandingPage: React.FC<LandingPageProps> = ({ setCurrentPage }) => {
             <div>
               <h3 className="text-lg font-bold text-white mb-6">Quick Links</h3>
               <ul className="space-y-4">
-                {['About Us', 'How It Works', 'Properties', 'Pricing', 'Blog'].map((link) => (
-                  <li key={link}>
-                    <a href="#" className="text-gray-400 hover:text-yellow-500 transition-colors duration-300">
-                      {link}
-                    </a>
-                  </li>
-                ))}
+                <li>
+                  <button
+                    onClick={() => scrollToSection('features')}
+                    className="text-gray-400 hover:text-yellow-500 transition-colors duration-300 text-left"
+                  >
+                    About Us
+                  </button>
+                </li>
+                <li>
+                  <button
+                    onClick={() => scrollToSection('how-it-works')}
+                    className="text-gray-400 hover:text-yellow-500 transition-colors duration-300 text-left"
+                  >
+                    How It Works
+                  </button>
+                </li>
+                <li>
+                  <button
+                    onClick={() => setCurrentPage('marketplace')}
+                    className="text-gray-400 hover:text-yellow-500 transition-colors duration-300 text-left"
+                  >
+                    Properties
+                  </button>
+                </li>
+                <li>
+                  <button
+                    onClick={() => scrollToSection('why-us')}
+                    className="text-gray-400 hover:text-yellow-500 transition-colors duration-300 text-left"
+                  >
+                    Pricing
+                  </button>
+                </li>
+                <li>
+                  <a href="#" className="text-gray-400 hover:text-yellow-500 transition-colors duration-300">
+                    Blog
+                  </a>
+                </li>
               </ul>
             </div>
 

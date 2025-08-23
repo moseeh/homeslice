@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { GlassCard } from '@/components/ui/glass-card';
 import { User, SorobanUserProfile } from '@/lib/types';
 import { mockUser } from '@/lib/mock-data';
 import { sorobanAuthService } from '@/lib/soroban-auth';
+import { enhancedStellarIntegration } from '@/lib/enhanced-stellar-integration';
 import {
   validateLoginForm,
   validateRegistrationForm,
@@ -26,10 +28,21 @@ interface SignupPageProps {
 }
 
 const LoginPage: React.FC<LoginPageProps> = ({ setUser, setCurrentPage, showToast }) => {
-  const [email, setEmail] = useState('john@example.com');
-  const [password, setPassword] = useState('password123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [showPassword, setShowPassword] = useState(false);
+  const [userCount, setUserCount] = useState(0);
+
+  // Load user count
+  React.useEffect(() => {
+    const loadUserCount = async () => {
+      const count = await enhancedStellarIntegration.getUserCount();
+      setUserCount(count);
+    };
+    loadUserCount();
+  }, []);
 
   const handleLogin = async () => {
     // Clear previous validation errors
@@ -53,7 +66,8 @@ const LoginPage: React.FC<LoginPageProps> = ({ setUser, setCurrentPage, showToas
 
     setIsLoading(true);
     try {
-      const result = await sorobanAuthService.authenticateUser({ email, password });
+      // Use enhanced Stellar integration with real user storage
+      const result = await enhancedStellarIntegration.authenticateUser({ email, password });
 
       if (result.success && result.user) {
         // Reset rate limiter on successful login
@@ -109,15 +123,24 @@ const LoginPage: React.FC<LoginPageProps> = ({ setUser, setCurrentPage, showToas
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-2">Password</label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-3 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-yellow-500"
-                placeholder="••••••••"
-                disabled={isLoading}
-                onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
-              />
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full px-3 py-3 pr-10 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  placeholder="••••••••"
+                  disabled={isLoading}
+                  onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white"
+                >
+                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                </button>
+              </div>
             </div>
             <Button
               className="w-full"
@@ -127,6 +150,27 @@ const LoginPage: React.FC<LoginPageProps> = ({ setUser, setCurrentPage, showToas
             >
               {isLoading ? 'Signing In...' : 'Sign In'}
             </Button>
+
+            {/* Demo Instructions */}
+            <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-4">
+              <p className="text-sm text-blue-300 font-medium mb-2">Getting Started</p>
+              <p className="text-xs text-blue-200 mb-2">
+                To test the application:
+              </p>
+              <div className="text-xs text-blue-200 space-y-1">
+                <p>1. <strong>New user?</strong> Click "Sign Up" to create an account</p>
+                <p>2. <strong>Existing user?</strong> Use your registered email and password</p>
+                <p>3. <strong>Connect wallet</strong> to start investing</p>
+              </div>
+              <div className="mt-2 pt-2 border-t border-blue-500/20">
+                <p className="text-xs text-blue-200">
+                  <strong>Note:</strong> User data is stored locally in your browser
+                </p>
+                <p className="text-xs text-blue-200 mt-1">
+                  <strong>Registered users:</strong> {userCount} | <strong>Admin:</strong> Ctrl+Shift+A
+                </p>
+              </div>
+            </div>
           </div>
           <div className="mt-6 text-center">
             <p className="text-gray-400">
@@ -151,6 +195,7 @@ const SignupPage: React.FC<SignupPageProps> = ({ setUser, setCurrentPage, showTo
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleSignup = async () => {
     // Clear previous validation errors
@@ -190,8 +235,8 @@ const SignupPage: React.FC<SignupPageProps> = ({ setUser, setCurrentPage, showTo
         return;
       }
 
-      // Register user with Soroban contract
-      const result = await sorobanAuthService.registerUser({
+      // Register user with enhanced Stellar integration
+      const result = await enhancedStellarIntegration.registerUser({
         email,
         fullName,
         password,
@@ -258,15 +303,24 @@ const SignupPage: React.FC<SignupPageProps> = ({ setUser, setCurrentPage, showTo
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-2">Password</label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-3 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-yellow-500"
-                placeholder="Create a password (min 6 characters)"
-                disabled={isLoading}
-                onKeyDown={(e) => e.key === 'Enter' && handleSignup()}
-              />
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full px-3 py-3 pr-10 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  placeholder="Create a password (min 6 characters)"
+                  disabled={isLoading}
+                  onKeyDown={(e) => e.key === 'Enter' && handleSignup()}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white"
+                >
+                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                </button>
+              </div>
             </div>
             <Button
               className="w-full"
