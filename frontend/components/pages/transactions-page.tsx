@@ -1,10 +1,14 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import { GlassCard } from '@/components/ui/glass-card';
-import { ArrowUpRight, DollarSign, Home, Wallet, Activity } from 'lucide-react';
+import { ArrowUpRight, DollarSign, Home, Wallet, Activity, Download, Filter } from 'lucide-react';
 
 const TransactionsPage: React.FC = () => {
+  const [typeFilter, setTypeFilter] = useState('all');
+  const [timeFilter, setTimeFilter] = useState('all');
+  const [displayedTransactions, setDisplayedTransactions] = useState(5);
+
   const mockTransactions = [
     {
       id: 1,
@@ -90,6 +94,58 @@ const TransactionsPage: React.FC = () => {
     return 'text-gray-400';
   };
 
+  // Filter transactions based on selected filters
+  const filteredTransactions = useMemo(() => {
+    let filtered = mockTransactions;
+
+    // Type filter
+    if (typeFilter !== 'all') {
+      filtered = filtered.filter(transaction => transaction.type === typeFilter);
+    }
+
+    // Time filter (simplified for demo)
+    if (timeFilter !== 'all') {
+      const now = new Date();
+      filtered = filtered.filter(transaction => {
+        const transactionDate = new Date(transaction.date);
+        switch (timeFilter) {
+          case 'week':
+            return (now.getTime() - transactionDate.getTime()) <= 7 * 24 * 60 * 60 * 1000;
+          case 'month':
+            return (now.getTime() - transactionDate.getTime()) <= 30 * 24 * 60 * 60 * 1000;
+          case 'year':
+            return (now.getTime() - transactionDate.getTime()) <= 365 * 24 * 60 * 60 * 1000;
+          default:
+            return true;
+        }
+      });
+    }
+
+    return filtered;
+  }, [typeFilter, timeFilter, mockTransactions]);
+
+  const loadMoreTransactions = () => {
+    setDisplayedTransactions(prev => prev + 5);
+  };
+
+  const exportTransactions = () => {
+    // Simple CSV export simulation
+    const csvContent = [
+      'Date,Type,Description,Amount,Status',
+      ...filteredTransactions.map(t =>
+        `${t.date},${t.type},${t.description},${t.amount},${t.status}`
+      )
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'transactions.csv';
+    a.click();
+    window.URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="bg-black min-h-screen pt-6">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -149,26 +205,46 @@ const TransactionsPage: React.FC = () => {
         </div>
 
         <GlassCard className="p-6">
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-xl font-semibold text-white">Recent Transactions</h2>
-            <div className="flex space-x-2">
-              <select className="px-3 py-1 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+            <div>
+              <h2 className="text-xl font-semibold text-white">Transaction History</h2>
+              <p className="text-sm text-gray-400">
+                Showing {Math.min(displayedTransactions, filteredTransactions.length)} of {filteredTransactions.length} transactions
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <select
+                value={typeFilter}
+                onChange={(e) => setTypeFilter(e.target.value)}
+                className="px-3 py-1 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+              >
                 <option value="all">All Types</option>
                 <option value="investment">Investments</option>
                 <option value="income">Income</option>
                 <option value="wallet">Wallet</option>
               </select>
-              <select className="px-3 py-1 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500">
+              <select
+                value={timeFilter}
+                onChange={(e) => setTimeFilter(e.target.value)}
+                className="px-3 py-1 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+              >
                 <option value="all">All Time</option>
                 <option value="week">This Week</option>
                 <option value="month">This Month</option>
                 <option value="year">This Year</option>
               </select>
+              <button
+                onClick={exportTransactions}
+                className="px-3 py-1 bg-yellow-500 text-black rounded-lg text-sm font-medium hover:bg-yellow-600 transition-colors flex items-center"
+              >
+                <Download className="w-4 h-4 mr-1" />
+                Export
+              </button>
             </div>
           </div>
 
           <div className="space-y-4">
-            {mockTransactions.map((transaction) => {
+            {filteredTransactions.slice(0, displayedTransactions).map((transaction) => {
               const IconComponent = transaction.icon;
               return (
                 <div key={transaction.id} className="flex justify-between items-center py-4 border-b border-gray-700 last:border-b-0">
@@ -197,11 +273,23 @@ const TransactionsPage: React.FC = () => {
             })}
           </div>
 
-          <div className="mt-6 text-center">
-            <button className="text-yellow-500 hover:text-yellow-400 text-sm font-medium">
-              Load More Transactions
-            </button>
-          </div>
+          {displayedTransactions < filteredTransactions.length && (
+            <div className="mt-6 text-center">
+              <button
+                onClick={loadMoreTransactions}
+                className="text-yellow-500 hover:text-yellow-400 text-sm font-medium"
+              >
+                Load More Transactions ({filteredTransactions.length - displayedTransactions} remaining)
+              </button>
+            </div>
+          )}
+
+          {filteredTransactions.length === 0 && (
+            <div className="text-center py-8">
+              <Activity className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+              <p className="text-gray-400">No transactions found for the selected filters</p>
+            </div>
+          )}
         </GlassCard>
       </div>
     </div>

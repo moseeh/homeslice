@@ -33,6 +33,12 @@ const MarketplacePage: React.FC<MarketplacePageProps> = ({
     sortBy: 'totalValue'
   });
 
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedType, setSelectedType] = useState('all');
+  const [priceRange, setPriceRange] = useState('all');
+  const [yieldRange, setYieldRange] = useState('all');
+  const [displayedProperties, setDisplayedProperties] = useState(6);
+
   const handleViewDetails = (property: Property) => {
     setSelectedProperty(property);
     setCurrentPage('property-detail');
@@ -99,6 +105,68 @@ const MarketplacePage: React.FC<MarketplacePageProps> = ({
     setSearchQuery('');
   };
 
+  // Filter properties based on search and filters
+  const filteredProperties = useMemo(() => {
+    let filtered = mockProperties;
+
+    // Search filter
+    if (searchTerm) {
+      filtered = filtered.filter(property =>
+        property.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        property.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        property.propertyType.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+
+    // Type filter
+    if (selectedType !== 'all') {
+      filtered = filtered.filter(property =>
+        property.propertyType.toLowerCase() === selectedType.toLowerCase()
+      );
+    }
+
+    // Price filter
+    if (priceRange !== 'all') {
+      filtered = filtered.filter(property => {
+        const price = property.pricePerShare;
+        switch (priceRange) {
+          case 'under-100': return price < 100;
+          case '100-500': return price >= 100 && price <= 500;
+          case '500-1000': return price >= 500 && price <= 1000;
+          case 'over-1000': return price > 1000;
+          default: return true;
+        }
+      });
+    }
+
+    // Yield filter
+    if (yieldRange !== 'all') {
+      filtered = filtered.filter(property => {
+        const yield_ = property.rentalYield;
+        switch (yieldRange) {
+          case 'under-5': return yield_ < 5;
+          case '5-8': return yield_ >= 5 && yield_ <= 8;
+          case '8-12': return yield_ >= 8 && yield_ <= 12;
+          case 'over-12': return yield_ > 12;
+          default: return true;
+        }
+      });
+    }
+
+    return filtered;
+  }, [searchTerm, selectedType, priceRange, yieldRange]);
+
+  const clearFilters = () => {
+    setSearchTerm('');
+    setSelectedType('all');
+    setPriceRange('all');
+    setYieldRange('all');
+  };
+
+  const loadMoreProperties = () => {
+    setDisplayedProperties(prev => prev + 6);
+  };
+
   return (
     <div className="bg-black min-h-screen pt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -116,12 +184,18 @@ const MarketplacePage: React.FC<MarketplacePageProps> = ({
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
             <input
               type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search properties by location, type, or name..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-10 pr-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-500"
             />
           </div>
+          <button
+            onClick={() => setShowFilters(!showFilters)}
+            className={`flex items-center px-6 py-3 border border-gray-700 rounded-lg text-white transition-colors ${
+              showFilters ? 'bg-yellow-500 text-black border-yellow-500' : 'bg-gray-800 hover:bg-gray-700'
+            }`}
+          >
           <button
             type="button"
             onClick={() => setShowFilters(!showFilters)}

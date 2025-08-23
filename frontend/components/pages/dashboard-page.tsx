@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { GlassCard } from '@/components/ui/glass-card';
 import { Button } from '@/components/ui/button';
+import { WalletModal } from '@/components/ui/wallet-modal';
 import { 
   TrendingUp, 
   DollarSign, 
@@ -61,21 +62,12 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
     return `${amount.toLocaleString()} ${symbol}`;
   };
 
-  const connectWallet = async () => {
-    try {
-      setStellarConnected(true);
-      setWalletBalance({
-        XLM: 1250.50,
-        USDC: 5000.00,
-        USDT: 2000.00,
-        ETH: 0.5,
-        BTC: 0.025
-      });
-      setShowWalletModal(false);
-      showToast('Wallet connected successfully!', 'success');
-    } catch {
-      showToast('Failed to connect wallet', 'error');
+  const handleWalletConnect = (walletInfo: { publicKey: string; balance?: Record<string, number> }) => {
+    setStellarConnected(true);
+    if (walletInfo.balance) {
+      setWalletBalance(walletInfo.balance);
     }
+    setShowWalletModal(false);
   };
 
   return (
@@ -539,7 +531,7 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
               <div className="space-y-4">
                 <p className="text-gray-400 text-sm">Connect your Stellar wallet to invest with cryptocurrency</p>
                 <div className="space-y-3">
-                  <Button className="w-full" onClick={connectWallet}>
+                  <Button className="w-full" onClick={() => setShowWalletModal(true)}>
                     <Wallet className="w-4 h-4 mr-2" />
                     Connect Freighter Wallet
                   </Button>
@@ -569,6 +561,14 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
           </GlassCard>
         </div>
       )}
+
+      {/* Wallet Modal */}
+      <WalletModal
+        isOpen={showWalletModal}
+        onClose={() => setShowWalletModal(false)}
+        onConnect={handleWalletConnect}
+        showToast={showToast}
+      />
     </div>
   );
 };

@@ -9,6 +9,7 @@ import { LoginPage, SignupPage } from '@/components/pages/auth-pages';
 import { DashboardPage } from '@/components/pages/dashboard-page';
 import { PropertyDetailPage } from '@/components/pages/property-detail-page';
 import { TransactionsPage } from '@/components/pages/transactions-page';
+import { AdminPanel } from '@/components/ui/admin-panel';
 import { User, Property, Toast as ToastType } from '@/lib/types';
 
 const HomeSliceApp: React.FC = () => {
@@ -20,6 +21,7 @@ const HomeSliceApp: React.FC = () => {
   const [stellarConnected, setStellarConnected] = useState(false);
   const [walletBalance, setWalletBalance] = useState<Record<string, number>>({});
   const [showWalletModal, setShowWalletModal] = useState(false);
+  const [showAdminPanel, setShowAdminPanel] = useState(false);
 
   const showToast = (message: string, type: ToastType['type'] = 'info') => {
     const id = Date.now();
@@ -37,6 +39,19 @@ const HomeSliceApp: React.FC = () => {
     setCurrentPage('landing');
     showToast('Logged out successfully', 'success');
   };
+
+  // Keyboard shortcut for admin panel (Ctrl+Shift+A)
+  React.useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey && event.shiftKey && event.key === 'A') {
+        event.preventDefault();
+        setShowAdminPanel(true);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const removeToast = (id: number) => {
     setToasts(prev => prev.filter(t => t.id !== id));
@@ -119,6 +134,13 @@ const HomeSliceApp: React.FC = () => {
         {renderCurrentPage()}
       </main>
       <Toast toasts={toasts} removeToast={removeToast} />
+
+      {/* Admin Panel - Access with Ctrl+Shift+A */}
+      <AdminPanel
+        isOpen={showAdminPanel}
+        onClose={() => setShowAdminPanel(false)}
+        showToast={showToast}
+      />
     </div>
   );
 };

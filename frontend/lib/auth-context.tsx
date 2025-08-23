@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useReducer, useEffect, ReactNode } from 'react';
 import { User, SorobanUserProfile } from './types';
-import { sorobanAuthService } from './soroban-auth';
+import { realSorobanAuthService } from './real-soroban-auth';
 import { stellarWallet, WalletInfo } from './stellar-wallet';
 
 // Authentication state interface
@@ -208,7 +208,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     dispatch({ type: 'AUTH_START' });
 
     try {
-      const result = await sorobanAuthService.authenticateUser({ email, password });
+      const result = await realSorobanAuthService.authenticateUser({ email, password });
 
       if (result.success && result.user) {
         const user = convertSorobanUserToUser(result.user);
@@ -236,7 +236,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         return false;
       }
 
-      const result = await sorobanAuthService.registerUser({
+      const result = await realSorobanAuthService.registerUser({
         email,
         fullName,
         password,
@@ -309,7 +309,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
 
     try {
-      const success = await sorobanAuthService.updatePassword(
+      const success = await realSorobanAuthService.updatePassword(
         state.user.stellarAddress,
         oldPassword,
         newPassword
@@ -327,7 +327,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
 
     try {
-      const userProfile = await sorobanAuthService.getUserProfile(state.user.stellarAddress!);
+      const userProfile = await realSorobanAuthService.getUserProfile(state.user.stellarAddress!);
       if (userProfile) {
         const updatedUser = convertSorobanUserToUser(userProfile);
         dispatch({ type: 'AUTH_SUCCESS', payload: { user: updatedUser } });

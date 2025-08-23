@@ -1,5 +1,6 @@
 // Stellar Wallet Integration Service
 // This service handles Freighter wallet connection and interaction
+import React from 'react';
 
 export interface WalletInfo {
   publicKey: string;
@@ -308,5 +309,4 @@ export const useWallet = () => {
   };
 };
 
-// React import for the hook
-import React from 'react';
+

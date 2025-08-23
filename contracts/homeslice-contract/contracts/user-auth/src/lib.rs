@@ -26,9 +26,7 @@ pub struct UserProfile {
 }
 
 // Storage keys
-const USERS: Symbol = symbol_short!("USERS");
 const USER_COUNT: Symbol = symbol_short!("COUNT");
-const EMAIL_TO_ADDR: Symbol = symbol_short!("EMAIL");
 
 #[contract]
 pub struct UserAuthContract;
@@ -232,7 +230,7 @@ impl UserAuthContract {
         }
     }
 
-    fn get_email_key(env: &Env, email: &String) -> String {
+    fn get_email_key(_env: &Env, email: &String) -> String {
         // Create a unique key for email mapping by prefixing with "email_"
         // For simplicity, just use the email directly as key in demo
         email.clone()
