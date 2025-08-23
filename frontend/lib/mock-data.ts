@@ -16,75 +16,160 @@ export const mockProperties: Property[] = [
     title: "Luxury Downtown Apartment Complex",
     location: "Manhattan, New York",
     totalValue: 2500000,
-    availableShares: 75,
-    totalShares: 100,
-    minInvestment: 100,
+    availableTokens: 75,
+    totalTokens: 100,
+    minInvestment: 50, // 50 USDT
     expectedReturn: 9.2,
     rentalYield: 8.5,
     propertyType: "Residential",
-    description: "Premium apartment complex in the heart of Manhattan with consistent rental demand.",
-    pricePerShare: 25000,
-    image: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=400&h=300&fit=crop"
+    description: "Premium apartment complex in the heart of Manhattan with consistent rental demand and high-end amenities.",
+    pricePerToken: 25000,
+    image: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=600&h=400&fit=crop&auto=format",
+    images: [
+      "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&h=600&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&h=600&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&h=600&fit=crop&auto=format"
+    ]
   },
   {
     id: 2,
     title: "Modern Office Building",
     location: "Austin, Texas",
     totalValue: 1800000,
-    availableShares: 60,
-    totalShares: 80,
-    minInvestment: 150,
+    availableTokens: 60,
+    totalTokens: 80,
+    minInvestment: 75, // 75 USDT
     expectedReturn: 8.7,
     rentalYield: 7.2,
     propertyType: "Commercial",
-    description: "State-of-the-art office building in Austin's tech district with long-term corporate tenants.",
-    pricePerShare: 22500,
-    image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=400&h=300&fit=crop"
+    description: "State-of-the-art office building in Austin's tech district with long-term corporate tenants and modern facilities.",
+    pricePerToken: 22500,
+    image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=600&h=400&fit=crop&auto=format",
+    images: [
+      "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&h=600&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&h=600&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=800&h=600&fit=crop&auto=format"
+    ]
   },
   {
     id: 3,
     title: "Beachfront Resort Condos",
     location: "Miami, Florida",
     totalValue: 3200000,
-    availableShares: 45,
-    totalShares: 120,
-    minInvestment: 200,
+    availableTokens: 45,
+    totalTokens: 120,
+    minInvestment: 100, // 100 USDT
     expectedReturn: 10.5,
     rentalYield: 9.8,
     propertyType: "Vacation Rental",
-    description: "Luxury beachfront condominiums with high vacation rental demand and appreciation potential.",
-    pricePerShare: 26667,
-    image: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=400&h=300&fit=crop"
+    description: "Luxury beachfront condominiums with high vacation rental demand and exceptional appreciation potential.",
+    pricePerToken: 26667,
+    image: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=600&h=400&fit=crop&auto=format",
+    images: [
+      "https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=800&h=600&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800&h=600&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=800&h=600&fit=crop&auto=format"
+    ]
   },
   {
     id: 4,
     title: "Student Housing Complex",
     location: "Berkeley, California",
     totalValue: 2100000,
-    availableShares: 85,
-    totalShares: 100,
-    minInvestment: 100,
+    availableTokens: 85,
+    totalTokens: 100,
+    minInvestment: 25, // 25 USDT
     expectedReturn: 8.9,
     rentalYield: 8.1,
     propertyType: "Student Housing",
-    description: "Modern student housing near UC Berkeley campus with guaranteed occupancy and stable returns.",
-    pricePerShare: 21000,
-    image: "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=400&h=300&fit=crop"
+    description: "Modern student housing near UC Berkeley campus with guaranteed occupancy and stable rental returns.",
+    pricePerToken: 21000,
+    image: "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=600&h=400&fit=crop&auto=format",
+    images: [
+      "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=800&h=600&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&h=600&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=800&h=600&fit=crop&auto=format"
+    ]
   },
   {
     id: 5,
     title: "Industrial Warehouse",
     location: "Phoenix, Arizona",
     totalValue: 1500000,
-    availableShares: 70,
-    totalShares: 90,
-    minInvestment: 125,
+    availableTokens: 70,
+    totalTokens: 90,
+    minInvestment: 60, // 60 USDT
     expectedReturn: 7.8,
     rentalYield: 6.9,
     propertyType: "Industrial",
-    description: "Strategic warehouse location with e-commerce logistics companies as primary tenants.",
-    pricePerShare: 16667,
-    image: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=400&h=300&fit=crop"
+    description: "Strategic warehouse location with e-commerce logistics companies as primary tenants and growth potential.",
+    pricePerToken: 16667,
+    image: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=600&h=400&fit=crop&auto=format",
+    images: [
+      "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=800&h=600&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800&h=600&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1587293852726-70cdb56c2866?w=800&h=600&fit=crop&auto=format"
+    ]
+  },
+  {
+    id: 6,
+    title: "Luxury Shopping Mall",
+    location: "Los Angeles, California",
+    totalValue: 4500000,
+    availableTokens: 30,
+    totalTokens: 150,
+    minInvestment: 150, // 150 USDT
+    expectedReturn: 11.2,
+    rentalYield: 10.5,
+    propertyType: "Retail",
+    description: "Premium shopping center in Beverly Hills with high-end retail tenants and consistent foot traffic.",
+    pricePerToken: 30000,
+    image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600&h=400&fit=crop&auto=format",
+    images: [
+      "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&h=600&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?w=800&h=600&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1567449303078-57ad995bd17a?w=800&h=600&fit=crop&auto=format"
+    ]
+  },
+  {
+    id: 7,
+    title: "Suburban Family Homes",
+    location: "Dallas, Texas",
+    totalValue: 1200000,
+    availableTokens: 95,
+    totalTokens: 120,
+    minInvestment: 40, // 40 USDT
+    expectedReturn: 7.5,
+    rentalYield: 6.8,
+    propertyType: "Residential",
+    description: "Collection of single-family homes in growing suburban area with strong rental demand from families.",
+    pricePerToken: 10000,
+    image: "https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=600&h=400&fit=crop&auto=format",
+    images: [
+      "https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=800&h=600&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&h=600&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=800&h=600&fit=crop&auto=format"
+    ]
+  },
+  {
+    id: 8,
+    title: "Tech Campus Building",
+    location: "Seattle, Washington",
+    totalValue: 3800000,
+    availableTokens: 25,
+    totalTokens: 100,
+    minInvestment: 200, // 200 USDT
+    expectedReturn: 9.8,
+    rentalYield: 8.9,
+    propertyType: "Commercial",
+    description: "Modern office complex in Seattle's tech corridor with major technology companies as anchor tenants.",
+    pricePerToken: 38000,
+    image: "https://images.unsplash.com/photo-1497366216548-37526070297c?w=600&h=400&fit=crop&auto=format",
+    images: [
+      "https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&h=600&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&h=600&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=800&h=600&fit=crop&auto=format"
+    ]
   }
 ];
 
@@ -99,7 +184,7 @@ export const mockPortfolio = {
       id: 1,
       name: "Luxury Downtown Apartment Complex",
       location: "Manhattan, New York",
-      shares: 2.5,
+      tokens: 2.5,
       invested: 6500,
       currentValue: 7200,
       monthlyIncome: 52.30,
@@ -110,7 +195,7 @@ export const mockPortfolio = {
       id: 2,
       name: "Modern Office Building",
       location: "Austin, Texas",
-      shares: 1.8,
+      tokens: 1.8,
       invested: 5000,
       currentValue: 5250,
       monthlyIncome: 43.75,
@@ -121,7 +206,7 @@ export const mockPortfolio = {
       id: 3,
       name: "Beachfront Resort Property",
       location: "Miami, Florida",
-      shares: 1.2,
+      tokens: 1.2,
       invested: 3000,
       currentValue: 3300,
       monthlyIncome: 31.45,

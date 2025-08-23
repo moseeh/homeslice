@@ -240,8 +240,8 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
                     </div>
                     <div className="grid grid-cols-2 gap-4 text-xs">
                       <div>
-                        <p className="text-gray-400">Shares</p>
-                        <p className="font-semibold text-white">{property.shares}</p>
+                        <p className="text-gray-400">Tokens</p>
+                        <p className="font-semibold text-white">{property.tokens}</p>
                       </div>
                       <div>
                         <p className="text-gray-400">Invested</p>
@@ -470,8 +470,8 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
                       
                       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
                         <div>
-                          <p className="text-gray-400">Shares</p>
-                          <p className="font-semibold text-white">{property.shares}</p>
+                          <p className="text-gray-400">Tokens</p>
+                          <p className="font-semibold text-white">{property.tokens}</p>
                         </div>
                         <div>
                           <p className="text-gray-400">Invested</p>
