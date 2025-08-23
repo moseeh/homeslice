@@ -6,6 +6,11 @@ import {
   SorobanContractConfig,
 } from './types';
 import { stellarWallet } from './stellar-wallet';
+import {
+  USER_AUTH_CONTRACT_ID,
+  STELLAR_NETWORK_PASSPHRASE,
+  USER_AUTH_FUNCTIONS
+} from './contract-ids';
 
 // Mock Soroban SDK imports - in production, use actual Soroban SDK
 interface SorobanRpc {
@@ -295,8 +300,8 @@ export class SorobanAuthService {
 
 // Default configuration for development
 export const defaultSorobanConfig: SorobanContractConfig = {
-  contractId: 'MOCK_CONTRACT_ID',
-  networkPassphrase: 'Test SDF Network ; September 2015',
+  contractId: USER_AUTH_CONTRACT_ID,
+  networkPassphrase: STELLAR_NETWORK_PASSPHRASE,
   rpcUrl: 'https://soroban-testnet.stellar.org',
 };
 
