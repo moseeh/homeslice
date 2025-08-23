@@ -20,11 +20,11 @@ cd "$(dirname "$0")/homeslice-contract"
 
 # Build the contracts
 echo "📦 Building contracts..."
-cargo build --target wasm32-unknown-unknown --release
+soroban contract build
 
 # Deploy user-auth contract
 echo "🔐 Deploying user-auth contract..."
-USER_AUTH_WASM="target/wasm32-unknown-unknown/release/user_auth.wasm"
+USER_AUTH_WASM="target/wasm32v1-none/release/user_auth.wasm"
 
 if [ -f "$USER_AUTH_WASM" ]; then
     # Deploy to testnet
