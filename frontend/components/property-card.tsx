@@ -11,12 +11,31 @@ interface PropertyCardProps {
 }
 
 const PropertyCard: React.FC<PropertyCardProps> = ({ property, onViewDetails }) => {
-  const progressPercentage = ((property.totalShares - property.availableShares) / property.totalShares) * 100;
+  const progressPercentage = ((property.totalTokens - property.availableTokens) / property.totalTokens) * 100;
 
   return (
     <GlassCard className="overflow-hidden hover:scale-105 transition-transform duration-300">
-      <div className="h-48 bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center">
-        <Home className="w-12 h-12 text-gray-400" />
+      <div className="relative h-48 bg-gradient-to-br from-gray-700 to-gray-900 overflow-hidden">
+        <img
+          src={property.image}
+          alt={property.title}
+          className="w-full h-full object-cover"
+          onError={(e) => {
+            // Fallback to placeholder if image fails to load
+            const target = e.target as HTMLImageElement;
+            target.style.display = 'none';
+            const fallback = target.nextElementSibling as HTMLElement;
+            if (fallback) fallback.style.display = 'flex';
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center" style={{ display: 'none' }}>
+          <Home className="w-12 h-12 text-gray-400" />
+        </div>
+        <div className="absolute top-4 right-4">
+          <span className="px-2 py-1 bg-green-500 text-white text-xs font-semibold rounded">
+            {property.expectedReturn}% APY
+          </span>
+        </div>
       </div>
       <div className="p-6">
         <div className="flex justify-between items-start mb-3">
@@ -43,11 +62,11 @@ const PropertyCard: React.FC<PropertyCardProps> = ({ property, onViewDetails }) 
           </div>
           <div>
             <p className="text-xs text-gray-400">Min Investment</p>
-            <p className="text-white font-semibold">{formatCurrency(property.minInvestment)}</p>
+            <p className="text-white font-semibold">{property.minInvestment} USDT</p>
           </div>
           <div>
-            <p className="text-xs text-gray-400">Available Shares</p>
-            <p className="text-white font-semibold">{property.availableShares}/{property.totalShares}</p>
+            <p className="text-xs text-gray-400">Available Tokens</p>
+            <p className="text-white font-semibold">{property.availableTokens}/{property.totalTokens}</p>
           </div>
         </div>
         

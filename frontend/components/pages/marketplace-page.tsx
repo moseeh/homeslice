@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Search, Filter, X } from 'lucide-react';
+import { Search, Filter, X, ChevronDown } from 'lucide-react';
 import { PropertyCard } from '@/components/property-card';
 import { Property } from '@/lib/types';
 import { mockProperties } from '@/lib/mock-data';
@@ -9,12 +9,31 @@ interface MarketplacePageProps {
   setCurrentPage: (page: string) => void;
 }
 
+interface FilterState {
+  propertyType: string;
+  location: string;
+  minInvestment: number;
+  maxInvestment: number;
+  minReturn: number;
+  sortBy: string;
+}
+
 const MarketplacePage: React.FC<MarketplacePageProps> = ({
   setSelectedProperty,
   setCurrentPage
 }) => {
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
   const [showFilters, setShowFilters] = useState(false);
+  const [filters, setFilters] = useState<FilterState>({
+    propertyType: '',
+    location: '',
+    minInvestment: 0,
+    maxInvestment: 10000,
+    minReturn: 0,
+    sortBy: 'totalValue'
+  });
+
+  const [searchTerm, setSearchTerm] = useState('');
   const [selectedType, setSelectedType] = useState('all');
   const [priceRange, setPriceRange] = useState('all');
   const [yieldRange, setYieldRange] = useState('all');
@@ -23,6 +42,67 @@ const MarketplacePage: React.FC<MarketplacePageProps> = ({
   const handleViewDetails = (property: Property) => {
     setSelectedProperty(property);
     setCurrentPage('property-detail');
+  };
+
+  // Get unique values for filter options
+  const propertyTypes = [...new Set(mockProperties.map(p => p.propertyType))];
+  const locations = [...new Set(mockProperties.map(p => p.location))];
+
+  // Filter and search logic
+  const filteredProperties = useMemo(() => {
+    let filtered = mockProperties.filter(property => {
+      // Search filter
+      const matchesSearch = searchQuery === '' ||
+        property.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        property.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        property.propertyType.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        property.description.toLowerCase().includes(searchQuery.toLowerCase());
+
+      // Property type filter
+      const matchesType = filters.propertyType === '' || property.propertyType === filters.propertyType;
+
+      // Location filter
+      const matchesLocation = filters.location === '' || property.location === filters.location;
+
+      // Investment range filter
+      const matchesInvestment = property.minInvestment >= filters.minInvestment &&
+        property.minInvestment <= filters.maxInvestment;
+
+      // Return filter
+      const matchesReturn = property.expectedReturn >= filters.minReturn;
+
+      return matchesSearch && matchesType && matchesLocation && matchesInvestment && matchesReturn;
+    });
+
+    // Sort properties
+    filtered.sort((a, b) => {
+      switch (filters.sortBy) {
+        case 'totalValue':
+          return b.totalValue - a.totalValue;
+        case 'expectedReturn':
+          return b.expectedReturn - a.expectedReturn;
+        case 'minInvestment':
+          return a.minInvestment - b.minInvestment;
+        case 'alphabetical':
+          return a.title.localeCompare(b.title);
+        default:
+          return 0;
+      }
+    });
+
+    return filtered;
+  }, [searchQuery, filters]);
+
+  const clearFilters = () => {
+    setFilters({
+      propertyType: '',
+      location: '',
+      minInvestment: 0,
+      maxInvestment: 10000,
+      minReturn: 0,
+      sortBy: 'totalValue'
+    });
+    setSearchQuery('');
   };
 
   // Filter properties based on search and filters
@@ -116,17 +196,26 @@ const MarketplacePage: React.FC<MarketplacePageProps> = ({
               showFilters ? 'bg-yellow-500 text-black border-yellow-500' : 'bg-gray-800 hover:bg-gray-700'
             }`}
           >
+          <button
+            type="button"
+            onClick={() => setShowFilters(!showFilters)}
+            className={`flex items-center px-6 py-3 border border-gray-700 rounded-lg text-white transition-colors ${
+              showFilters ? 'bg-yellow-500 text-black' : 'bg-gray-800 hover:bg-gray-700'
+            }`}
+          >
             <Filter className="w-5 h-5 mr-2" />
             Filters
+            <ChevronDown className={`w-4 h-4 ml-2 transition-transform ${showFilters ? 'rotate-180' : ''}`} />
           </button>
         </div>
 
         {/* Filter Panel */}
         {showFilters && (
-          <div className="bg-gray-800 border border-gray-700 rounded-lg p-6 mb-8">
-            <div className="flex justify-between items-center mb-4">
+          <div className="bg-gray-800/50 border border-gray-700 rounded-lg p-6 mb-8">
+            <div className="flex justify-between items-center mb-6">
               <h3 className="text-lg font-semibold text-white">Filter Properties</h3>
               <button
+                type="button"
                 onClick={clearFilters}
                 className="text-yellow-500 hover:text-yellow-400 text-sm flex items-center"
               >
@@ -135,53 +224,101 @@ const MarketplacePage: React.FC<MarketplacePageProps> = ({
               </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {/* Property Type Filter */}
               <div>
                 <label className="block text-sm font-medium text-gray-300 mb-2">Property Type</label>
                 <select
-                  value={selectedType}
-                  onChange={(e) => setSelectedType(e.target.value)}
+                  value={filters.propertyType}
+                  onChange={(e) => setFilters({...filters, propertyType: e.target.value})}
                   className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-yellow-500"
                 >
-                  <option value="all">All Types</option>
-                  <option value="apartment">Apartment</option>
-                  <option value="office">Office</option>
-                  <option value="retail">Retail</option>
-                  <option value="warehouse">Warehouse</option>
+                  <option value="">All Types</option>
+                  {propertyTypes.map(type => (
+                    <option key={type} value={type}>{type}</option>
+                  ))}
                 </select>
               </div>
 
-              {/* Price Range Filter */}
+              {/* Location Filter */}
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">Price per Share</label>
+                <label className="block text-sm font-medium text-gray-300 mb-2">Location</label>
                 <select
-                  value={priceRange}
-                  onChange={(e) => setPriceRange(e.target.value)}
+                  value={filters.location}
+                  onChange={(e) => setFilters({...filters, location: e.target.value})}
                   className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-yellow-500"
                 >
-                  <option value="all">All Prices</option>
-                  <option value="under-100">Under $100</option>
-                  <option value="100-500">$100 - $500</option>
-                  <option value="500-1000">$500 - $1,000</option>
-                  <option value="over-1000">Over $1,000</option>
+                  <option value="">All Locations</option>
+                  {locations.map(location => (
+                    <option key={location} value={location}>{location}</option>
+                  ))}
                 </select>
               </div>
 
-              {/* Yield Range Filter */}
+              {/* Min Investment Filter */}
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">Rental Yield</label>
+                <label className="block text-sm font-medium text-gray-300 mb-2">
+                  Min Investment: ${filters.minInvestment}
+                </label>
+                <input
+                  type="range"
+                  min="0"
+                  max="1000"
+                  step="50"
+                  value={filters.minInvestment}
+                  onChange={(e) => setFilters({...filters, minInvestment: parseInt(e.target.value)})}
+                  className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer slider"
+                />
+              </div>
+
+              {/* Sort By Filter */}
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-2">Sort By</label>
                 <select
-                  value={yieldRange}
-                  onChange={(e) => setYieldRange(e.target.value)}
+                  value={filters.sortBy}
+                  onChange={(e) => setFilters({...filters, sortBy: e.target.value})}
                   className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-yellow-500"
                 >
-                  <option value="all">All Yields</option>
-                  <option value="under-5">Under 5%</option>
-                  <option value="5-8">5% - 8%</option>
-                  <option value="8-12">8% - 12%</option>
-                  <option value="over-12">Over 12%</option>
+                  <option value="totalValue">Total Value (High to Low)</option>
+                  <option value="expectedReturn">Expected Return (High to Low)</option>
+                  <option value="minInvestment">Min Investment (Low to High)</option>
+                  <option value="alphabetical">Name (A to Z)</option>
                 </select>
+              </div>
+            </div>
+
+            {/* Additional Filters Row */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+              {/* Expected Return Filter */}
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-2">
+                  Min Expected Return: {filters.minReturn}%
+                </label>
+                <input
+                  type="range"
+                  min="0"
+                  max="15"
+                  step="0.5"
+                  value={filters.minReturn}
+                  onChange={(e) => setFilters({...filters, minReturn: parseFloat(e.target.value)})}
+                  className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer slider"
+                />
+              </div>
+
+              {/* Max Investment Filter */}
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-2">
+                  Max Investment: ${filters.maxInvestment}
+                </label>
+                <input
+                  type="range"
+                  min="100"
+                  max="10000"
+                  step="100"
+                  value={filters.maxInvestment}
+                  onChange={(e) => setFilters({...filters, maxInvestment: parseInt(e.target.value)})}
+                  className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer slider"
+                />
               </div>
             </div>
           </div>
@@ -190,50 +327,60 @@ const MarketplacePage: React.FC<MarketplacePageProps> = ({
         {/* Results Summary */}
         <div className="flex justify-between items-center mb-6">
           <p className="text-gray-400">
-            Showing {Math.min(displayedProperties, filteredProperties.length)} of {filteredProperties.length} properties
+            Showing {filteredProperties.length} of {mockProperties.length} properties
+            {searchQuery && (
+              <span className="ml-2">
+                for "<span className="text-yellow-500">{searchQuery}</span>"
+              </span>
+            )}
           </p>
-          {(searchTerm || selectedType !== 'all' || priceRange !== 'all' || yieldRange !== 'all') && (
-            <p className="text-yellow-500 text-sm">Filters applied</p>
+          {(searchQuery || Object.values(filters).some(v => v !== '' && v !== 0 && v !== 'totalValue' && v !== 10000)) && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="text-yellow-500 hover:text-yellow-400 text-sm"
+            >
+              Clear all filters
+            </button>
           )}
         </div>
 
         {/* Property Grid */}
         {filteredProperties.length > 0 ? (
-          <>
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-              {filteredProperties.slice(0, displayedProperties).map(property => (
-                <PropertyCard
-                  key={property.id}
-                  property={property}
-                  onViewDetails={handleViewDetails}
-                />
-              ))}
-            </div>
-
-            {/* Load More */}
-            {displayedProperties < filteredProperties.length && (
-              <div className="text-center">
-                <button
-                  onClick={loadMoreProperties}
-                  className="px-8 py-3 bg-yellow-500 text-black font-semibold rounded-lg hover:bg-yellow-600 transition-colors"
-                >
-                  Load More Properties ({filteredProperties.length - displayedProperties} remaining)
-                </button>
-              </div>
-            )}
-          </>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+            {filteredProperties.map(property => (
+              <PropertyCard
+                key={property.id}
+                property={property}
+                onViewDetails={handleViewDetails}
+              />
+            ))}
+          </div>
         ) : (
           <div className="text-center py-12">
             <div className="text-gray-400 mb-4">
               <Search className="w-16 h-16 mx-auto mb-4 opacity-50" />
               <h3 className="text-xl font-semibold mb-2">No properties found</h3>
-              <p>Try adjusting your search criteria or filters</p>
+              <p>Try adjusting your search criteria or filters to find more properties.</p>
             </div>
             <button
+              type="button"
               onClick={clearFilters}
-              className="px-6 py-2 bg-yellow-500 text-black font-semibold rounded-lg hover:bg-yellow-600 transition-colors"
+              className="px-6 py-3 bg-yellow-500 text-black font-semibold rounded-lg hover:bg-yellow-600 transition-colors"
             >
               Clear Filters
+            </button>
+          </div>
+        )}
+
+        {/* Load More - Only show if there are results */}
+        {filteredProperties.length > 0 && filteredProperties.length >= 6 && (
+          <div className="text-center">
+            <button
+              type="button"
+              className="px-8 py-3 bg-yellow-500 text-black font-semibold rounded-lg hover:bg-yellow-600 transition-colors"
+            >
+              Load More Properties
             </button>
           </div>
         )}
