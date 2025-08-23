@@ -1,8 +1,17 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { GlassCard } from '@/components/ui/glass-card';
-import { User } from '@/lib/types';
+import { User, SorobanUserProfile } from '@/lib/types';
 import { mockUser } from '@/lib/mock-data';
+import { sorobanAuthService } from '@/lib/soroban-auth';
+import {
+  validateLoginForm,
+  validateRegistrationForm,
+  loginRateLimiter,
+  registrationRateLimiter,
+  formatValidationErrors
+} from '@/lib/validation';
+import { handleAuthError, ErrorHandler } from '@/lib/error-handler';
 
 interface LoginPageProps {
   setUser: (user: User) => void;
@@ -17,10 +26,65 @@ interface SignupPageProps {
 }
 
 const LoginPage: React.FC<LoginPageProps> = ({ setUser, setCurrentPage, showToast }) => {
-  const handleLogin = () => {
-    setUser(mockUser);
-    setCurrentPage('dashboard');
-    showToast('Welcome back to HomeSlice!', 'success');
+  const [email, setEmail] = useState('john@example.com');
+  const [password, setPassword] = useState('password123');
+  const [isLoading, setIsLoading] = useState(false);
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
+
+  const handleLogin = async () => {
+    // Clear previous validation errors
+    setValidationErrors([]);
+
+    // Validate form input
+    const validation = validateLoginForm(email, password);
+    if (!validation.isValid) {
+      setValidationErrors(validation.errors);
+      showToast(formatValidationErrors(validation.errors), 'error');
+      return;
+    }
+
+    // Check rate limiting
+    const clientId = `login_${email}`;
+    if (!loginRateLimiter.isAllowed(clientId)) {
+      const remainingTime = Math.ceil(loginRateLimiter.getRemainingTime(clientId) / 1000 / 60);
+      showToast(`Too many login attempts. Please wait ${remainingTime} minutes before trying again.`, 'error');
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const result = await sorobanAuthService.authenticateUser({ email, password });
+
+      if (result.success && result.user) {
+        // Reset rate limiter on successful login
+        loginRateLimiter.reset(clientId);
+
+        // Convert Soroban user profile to app User format
+        const user: User = {
+          ...mockUser,
+          name: result.user.full_name,
+          email: result.user.email,
+          stellarAddress: result.user.stellar_address,
+          walletConnected: true,
+          isAuthenticated: true,
+          createdAt: result.user.created_at,
+          isActive: result.user.is_active,
+        };
+
+        setUser(user);
+        setCurrentPage('dashboard');
+        showToast('Welcome back to HomeSlice!', 'success');
+      } else {
+        const errorMessage = result.error || 'Authentication failed';
+        showToast(errorMessage, 'error');
+      }
+    } catch (error) {
+      const appError = handleAuthError(error);
+      console.error('Login error:', appError);
+      showToast(appError.userMessage, 'error');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -36,22 +100,32 @@ const LoginPage: React.FC<LoginPageProps> = ({ setUser, setCurrentPage, showToas
               <label className="block text-sm font-medium text-gray-300 mb-2">Email Address</label>
               <input
                 type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 className="w-full px-3 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-yellow-500"
                 placeholder="john@example.com"
-                defaultValue="john@example.com"
+                disabled={isLoading}
               />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-2">Password</label>
               <input
                 type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 className="w-full px-3 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-yellow-500"
                 placeholder="••••••••"
-                defaultValue="password123"
+                disabled={isLoading}
+                onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
               />
             </div>
-            <Button className="w-full" size="lg" onClick={handleLogin}>
-              Sign In
+            <Button
+              className="w-full"
+              size="lg"
+              onClick={handleLogin}
+              disabled={isLoading}
+            >
+              {isLoading ? 'Signing In...' : 'Sign In'}
             </Button>
           </div>
           <div className="mt-6 text-center">
@@ -72,10 +146,83 @@ const LoginPage: React.FC<LoginPageProps> = ({ setUser, setCurrentPage, showToas
 };
 
 const SignupPage: React.FC<SignupPageProps> = ({ setUser, setCurrentPage, showToast }) => {
-  const handleSignup = () => {
-    setUser({...mockUser, name: 'New User'});
-    setCurrentPage('dashboard');
-    showToast('Account created! Connect your wallet to start investing.', 'success');
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
+
+  const handleSignup = async () => {
+    // Clear previous validation errors
+    setValidationErrors([]);
+
+    // Validate form input
+    const validation = validateRegistrationForm(email, fullName, password);
+    if (!validation.isValid) {
+      setValidationErrors(validation.errors);
+      showToast(formatValidationErrors(validation.errors), 'error');
+      return;
+    }
+
+    // Check rate limiting
+    const clientId = `register_${email}`;
+    if (!registrationRateLimiter.isAllowed(clientId)) {
+      const remainingTime = Math.ceil(registrationRateLimiter.getRemainingTime(clientId) / 1000 / 60);
+      showToast(`Too many registration attempts. Please wait ${remainingTime} minutes before trying again.`, 'error');
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      // First, connect to Stellar wallet to get address
+      const stellarAddress = await sorobanAuthService.connectWallet();
+      if (!stellarAddress) {
+        showToast('Please connect your Stellar wallet to continue', 'error');
+        setIsLoading(false);
+        return;
+      }
+
+      // Check if email already exists
+      const emailExists = await sorobanAuthService.emailExists(email);
+      if (emailExists) {
+        showToast('An account with this email already exists', 'error');
+        setIsLoading(false);
+        return;
+      }
+
+      // Register user with Soroban contract
+      const result = await sorobanAuthService.registerUser({
+        email,
+        fullName,
+        password,
+        stellarAddress,
+      });
+
+      if (result.success && result.user) {
+        // Convert Soroban user profile to app User format
+        const user: User = {
+          ...mockUser,
+          name: result.user.full_name,
+          email: result.user.email,
+          stellarAddress: result.user.stellar_address,
+          walletConnected: true,
+          isAuthenticated: true,
+          createdAt: result.user.created_at,
+          isActive: result.user.is_active,
+        };
+
+        setUser(user);
+        setCurrentPage('dashboard');
+        showToast('Account created successfully! Welcome to HomeSlice!', 'success');
+      } else {
+        showToast(result.error || 'Registration failed', 'error');
+      }
+    } catch (error) {
+      console.error('Signup error:', error);
+      showToast('Registration failed. Please try again.', 'error');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -89,30 +236,45 @@ const SignupPage: React.FC<SignupPageProps> = ({ setUser, setCurrentPage, showTo
           <div className="space-y-6">
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-2">Full Name</label>
-              <input 
-                type="text" 
-                className="w-full px-3 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-yellow-500" 
-                placeholder="John Doe" 
+              <input
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                className="w-full px-3 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                placeholder="John Doe"
+                disabled={isLoading}
               />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-2">Email Address</label>
-              <input 
-                type="email" 
-                className="w-full px-3 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-yellow-500" 
-                placeholder="john@example.com" 
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full px-3 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                placeholder="john@example.com"
+                disabled={isLoading}
               />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-2">Password</label>
-              <input 
-                type="password" 
-                className="w-full px-3 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-yellow-500" 
-                placeholder="Create a password" 
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full px-3 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                placeholder="Create a password (min 6 characters)"
+                disabled={isLoading}
+                onKeyDown={(e) => e.key === 'Enter' && handleSignup()}
               />
             </div>
-            <Button className="w-full" size="lg" onClick={handleSignup}>
-              Create Account
+            <Button
+              className="w-full"
+              size="lg"
+              onClick={handleSignup}
+              disabled={isLoading}
+            >
+              {isLoading ? 'Creating Account...' : 'Create Account'}
             </Button>
           </div>
           <div className="mt-6 text-center">
